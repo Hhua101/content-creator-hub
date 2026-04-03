@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无限可能</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #0f0f1a 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+        }
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 40px;
+            background: rgba(15,15,26,0.9);
+            border-bottom: 1px solid rgba(129,140,248,0.1);
+        }
+        .nav-logo { display: flex; align-items: center; gap: 10px; }
+        .logo-icon { font-size: 28px; }
+        .logo-text { font-size: 20px; font-weight: 700; color: #818cf8; }
+        .nav-btn {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #6366f1, #818cf8);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .nav-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(99,102,241,0.4); }
+        
+        .hero {
+            min-height: calc(100vh - 70px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 40px;
+            text-align: center;
+        }
+        .hero-content { max-width: 600px; }
+        .hero-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: rgba(129,140,248,0.15);
+            border: 1px solid rgba(129,140,248,0.2);
+            border-radius: 50px;
+            color: #a5b4fc;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        .hero-title { font-size: 48px; font-weight: 800; margin-bottom: 24px; line-height: 1.2; }
+        .gradient-text {
+            background: linear-gradient(135deg, #818cf8, #a78bfa, #c4b5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero-desc { font-size: 18px; color: #94a3b8; margin-bottom: 40px; line-height: 1.8; }
+        .hero-buttons { display: flex; gap: 16px; justify-content: center; margin-bottom: 40px; }
+        .btn-primary {
+            padding: 16px 32px;
+            background: linear-gradient(135deg, #6366f1, #818cf8);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(99,102,241,0.4); }
+        .btn-secondary {
+            padding: 16px 32px;
+            background: transparent;
+            color: #f1f5f9;
+            border: 2px solid rgba(129,140,248,0.3);
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .btn-secondary:hover { border-color: #818cf8; color: #818cf8; }
+        .hero-stats { display: flex; justify-content: center; gap: 40px; }
+        .stat-item { text-align: center; }
+        .stat-num { font-size: 28px; font-weight: 700; color: #818cf8; }
+        .stat-label { font-size: 14px; color: #64748b; }
+        
+        .features { padding: 80px 40px; }
+        .section-header { text-align: center; margin-bottom: 50px; }
+        .section-title { font-size: 32px; font-weight: 700; margin-bottom: 16px; }
+        .section-desc { font-size: 16px; color: #94a3b8; }
+        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1000px; margin: 0 auto; }
+        .feature-card {
+            padding: 30px;
+            background: rgba(26,26,46,0.5);
+            border: 1px solid rgba(129,140,248,0.1);
+            border-radius: 16px;
+            transition: all 0.3s;
+        }
+        .feature-card:hover { border-color: rgba(129,140,248,0.3); transform: translateY(-5px); }
+        .feature-icon { font-size: 40px; margin-bottom: 16px; }
+        .feature-card h3 { font-size: 18px; margin-bottom: 10px; }
+        .feature-card p { font-size: 14px; color: #94a3b8; }
+        
+        .cta { padding: 80px 40px; text-align: center; background: rgba(129,140,248,0.05); }
+        .cta h2 { font-size: 28px; margin-bottom: 16px; }
+        .cta p { font-size: 16px; color: #94a3b8; margin-bottom: 30px; }
+        
+        .footer { padding: 30px; text-align: center; color: #64748b; font-size: 14px; }
+        
+        /* 登录弹窗 */
+        .login-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.75);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 9999;
+        }
+        .login-box {
+            background: #1a1a2e;
+            border: 1px solid rgba(129,140,248,0.2);
+            padding: 40px;
+            border-radius: 20px;
+            width: 380px;
+            max-width: 90vw;
+            position: relative;
+        }
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 24px;
+            color: #818cf8;
+        }
+        .login-box .subtitle { text-align: center; color: #64748b; margin-bottom: 24px; font-size: 14px; }
+        .login-box .form-group { margin-bottom: 16px; }
+        .login-box .form-group label { display: block; margin-bottom: 6px; color: #94a3b8; font-size: 14px; }
+        .login-box .form-group input {
+            width: 100%; padding: 12px 16px;
+            background: #0f0f1a; border: 2px solid #1e293b;
+            border-radius: 10px; color: #f1f5f9; font-size: 14px;
+        }
+        .login-box .form-group input:focus { outline: none; border-color: #818cf8; }
+        .login-box .btn-submit {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #6366f1, #818cf8);
+            color: white; border: none; border-radius: 10px;
+            font-size: 15px; font-weight: 600; cursor: pointer;
+        }
+        .login-box .btn-submit:hover { box-shadow: 0 8px 25px rgba(99,102,241,0.4); }
+        .login-box .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+        .login-box .close-btn {
+            position: absolute; top: 15px; right: 15px;
+            background: none; border: none; color: #64748b;
+            font-size: 22px; cursor: pointer;
+        }
+        .login-box .close-btn:hover { color: #f87171; }
+        .login-box .error-msg { color: #f87171; font-size: 13px; margin-top: 10px; text-align: center; }
+        .login-box .tips { text-align: center; margin-top: 16px; font-size: 12px; color: #475569; }
+        .register-link { text-align: center; margin-top: 12px; font-size: 13px; color: #64748b; }
+        .register-link a { color: #818cf8; cursor: pointer; }
+        .hidden { display: none !important; }
+        
+        @media (max-width: 768px) {
+            .features-grid { grid-template-columns: 1fr; }
+            .hero-title { font-size: 32px; }
+            .hero-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-logo">
+            <span class="logo-icon">🎬</span>
+            <span class="logo-text">无限可能</span>
+        </div>
+        <button class="nav-btn" onclick="showLogin()">登录 / 注册</button>
+    </nav>
+
+    <!-- 登录弹窗 -->
+    <div class="login-overlay hidden" id="loginOverlay">
+        <div class="login-box">
+            <button class="close-btn" onclick="hideLogin()">&times;</button>
+            <h2>🎬 无限可能</h2>
+            <p class="subtitle">登录后开始创作之旅</p>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="loginUsername" placeholder="请输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="loginPassword" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="btn-submit" id="loginSubmit">登录</button>
+                <p class="error-msg" id="loginError"></p>
+            </form>
+            <p class="register-link">没有账号？<a onclick="switchToRegister()">立即注册</a></p>
+            <form id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="regUsername" placeholder="设置用户名" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="regPassword" placeholder="设置密码" required>
+                </div>
+                <button type="submit" class="btn-submit" id="registerSubmit">注册</button>
+                <p class="error-msg" id="registerError"></p>
+            </form>
+            <p class="register-link hidden" id="backToLogin">已有账号？<a onclick="switchToLogin()">返回登录</a></p>
+            <p class="tips"></p>
+        </div>
+    </div>
+
+    <!-- 英雄区域 -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">✨ AI 赋能创作</div>
+            <h1 class="hero-title">
+                你的专属<br>
+                <span class="gradient-text">短视频创作助手</span>
+            </h1>
+            <p class="hero-desc">
+                AI 联网学习 · 案例库积累 · 智能创作<br>
+                抖音脚本 · 小红书文案 · 公众号文章 · 带货口播
+            </p>
+            <div class="hero-buttons">
+                <button class="btn-primary" onclick="showLogin()">🚀 立即开始</button>
+                <button class="btn-secondary" onclick="document.querySelector('.features').scrollIntoView()">了解更多</button>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item"><span class="stat-num">4</span><span class="stat-label">内容类型</span></div>
+                <div class="stat-item"><span class="stat-num">AI</span><span class="stat-label">智能创作</span></div>
+                <div class="stat-item"><span class="stat-num">∞</span><span class="stat-label">案例积累</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 功能介绍 -->
+    <section class="features">
+        <div class="section-header">
+            <h2 class="section-title">强大功能，助你创作</h2>
+            <p class="section-desc">从灵感收集到内容创作，一站式解决</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🤖</div>
+                <h3>AI 智能助手</h3>
+                <p>基于案例库风格，智能创作各类内容</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔗</div>
+                <h3>链接自动学习</h3>
+                <p>粘贴链接，AI自动抓取分析收录</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔍</div>
+                <h3>关键词探索</h3>
+                <p>输入主题，AI给出创作建议</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📁</div>
+                <h3>作品库管理</h3>
+                <p>分类管理所有作品</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3>案例库积累</h3>
+                <p>收集优质案例，形成创作风格</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">☁️</div>
+                <h3>飞书云存储</h3>
+                <p>数据保存在飞书，随时随地访问</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <h2>准备好开始创作了吗？</h2>
+        <p>登录后即刻拥有你的专属创作助手</p>
+        <button class="btn-primary" onclick="showLogin()">🚀 立即开始</button>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <p>🎬 无限可能 · 让创作更简单</p>
+    </footer>
+
+    <script>
+        // 检查登录状态
+        fetch('/api/check-auth').then(r => r.json()).then(data => {
+            if (data.loggedIn) window.location.href = '/app.html';
+        });
+
+        // 显示登录弹窗
+        function showLogin() {
+            document.getElementById('loginOverlay').classList.remove('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('backToLogin').classList.add('hidden');
+            document.querySelector('.register-link').classList.remove('hidden');
+            document.getElementById('loginError').textContent = '';
+        }
+
+        // 隐藏登录弹窗
+        function hideLogin() {
+            document.getElementById('loginOverlay').classList.add('hidden');
+        }
+
+        // 切换到注册
+        function switchToRegister() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.querySelector('.register-link').classList.add('hidden');
+            document.getElementById('backToLogin').classList.remove('hidden');
+            document.querySelector('.login-box h2').textContent = '创建账号';
+            document.querySelector('.login-box .subtitle').textContent = '注册后开启创作之旅';
+        }
+
+        // 切换到登录
+        function switchToLogin() {
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.querySelector('.register-link').classList.remove('hidden');
+            document.getElementById('backToLogin').classList.add('hidden');
+            document.querySelector('.login-box h2').textContent = '🎬 无限可能';
+            document.querySelector('.login-box .subtitle').textContent = '登录后开始创作之旅';
+        }
+
+        // 登录提交
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('loginSubmit');
+            const errorEl = document.getElementById('loginError');
+            btn.disabled = true;
+            btn.textContent = '登录中...';
+            errorEl.textContent = '';
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('loginUsername').value,
+                        password: document.getElementById('loginPassword').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    window.location.href = '/app.html';
+                } else {
+                    errorEl.textContent = data.message;
+                    btn.disabled = false;
+                    btn.textContent = '登录';
+                }
+            } catch (err) {
+                errorEl.textContent = '网络错误，请检查服务器是否运行';
+                btn.disabled = false;
+                btn.textContent = '登录';
+            }
+        });
+
+        // 注册提交
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('registerSubmit');
+            const errorEl = document.getElementById('registerError');
+            btn.disabled = true;
+            btn.textContent = '注册中...';
+            errorEl.textContent = '';
+
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: document.getElementById('regUsername').value,
+                        password: document.getElementById('regPassword').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('注册成功！请登录');
+                    switchToLogin();
+                    document.getElementById('loginUsername').value = document.getElementById('regUsername').value;
+                } else {
+                    errorEl.textContent = data.message;
+                }
+                btn.disabled = false;
+                btn.textContent = '注册';
+            } catch (err) {
+                errorEl.textContent = '网络错误';
+                btn.disabled = false;
+                btn.textContent = '注册';
+            }
+        });
+
+        // ESC关闭弹窗
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') hideLogin();
+        });
+    </script>
+</body>
+</html>

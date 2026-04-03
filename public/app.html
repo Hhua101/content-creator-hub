@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无限可能</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="main-layout">
+        <!-- 侧边栏 -->
+        <nav class="sidebar">
+            <div class="logo">
+                <div class="logo-wrapper">
+                    <span class="logo-icon">✨</span>
+                    <h2>无限可能</h2>
+                </div>
+            </div>
+            <div class="sidebar-nav">
+                <a href="#" class="nav-link active" data-page="works">
+                    <span class="nav-icon">📁</span>
+                    <span class="nav-text">作品库</span>
+                </a>
+                <a href="#" class="nav-link" data-page="cases">
+                    <span class="nav-icon">📚</span>
+                    <span class="nav-text">案例库</span>
+                </a>
+                <a href="#" class="nav-link" data-page="learn">
+                    <span class="nav-icon">🧠</span>
+                    <span class="nav-text">AI学习</span>
+                </a>
+                <a href="#" class="nav-link" data-page="ai">
+                    <span class="nav-icon">🤖</span>
+                    <span class="nav-text">AI助手</span>
+                </a>
+                <a href="#" class="nav-link" data-page="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">设置</span>
+                </a>
+            </div>
+            <div class="sidebar-footer">
+                <a href="/" class="back-link">🏠 返回首页</a>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <div class="header">
+                <div>
+                    <h1 id="pageTitle">作品库</h1>
+                    <p class="header-subtitle" id="pageSubtitle">管理和创作你的内容</p>
+                </div>
+                <div class="header-user">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div class="user-info">
+                        <span id="username">用户名</span>
+                        <span class="user-role">管理员</span>
+                    </div>
+                    <button class="btn btn-logout" onclick="logout()">
+                        <span>退出</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ========== 作品库页面 ========== -->
+            <div id="worksPage" class="page active">
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <select class="filter-select" id="workTypeFilter" onchange="loadWorks()">
+                            <option value="">全部类型</option>
+                            <option value="script">🎵 抖音脚本</option>
+                            <option value="xiaohongshu">📕 小红书文案</option>
+                            <option value="gongzhonghao">📰 公众号文章</option>
+                            <option value="huodao">🎤 带货口播</option>
+                        </select>
+                        <div class="search-wrapper">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="workSearch" placeholder="搜索作品..." onkeyup="if(event.keyCode===13)loadWorks()">
+                        </div>
+                    </div>
+                    <button class="btn btn-create" onclick="openWorkModal()">✨ 新建作品</button>
+                </div>
+                <div id="worksGrid" class="works-grid"></div>
+            </div>
+
+            <!-- ========== 案例库页面 ========== -->
+            <div id="casesPage" class="page">
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <div class="search-wrapper">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="caseSearch" placeholder="搜索案例..." onkeyup="if(event.keyCode===13)loadCases()">
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:12px;">
+                        <button class="btn" onclick="openCaseModal()">📝 手动添加</button>
+                        <button class="btn btn-primary" onclick="openUrlLearnModal()">🔗 链接学习</button>
+                    </div>
+                </div>
+                <div id="casesGrid" class="works-grid"></div>
+            </div>
+
+            <!-- ========== AI学习页面 ========== -->
+            <div id="learnPage" class="page">
+                <!-- 链接学习 -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon">🔗</div>
+                        <div class="tool-info">
+                            <h3>链接学习</h3>
+                            <p>粘贴链接，AI自动抓取内容、分析拆解、分类收录</p>
+                        </div>
+                    </div>
+                    <div class="tool-input">
+                        <input type="text" id="learnUrl" placeholder="粘贴网页链接，如：https://...">
+                        <button class="btn btn-primary" id="learnUrlBtn" onclick="learnFromUrl()">开始学习</button>
+                    </div>
+                    <div id="urlLearnResult" class="tool-result"></div>
+                </div>
+
+                <!-- 关键词学习 -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon">🔍</div>
+                        <div class="tool-info">
+                            <h3>关键词学习</h3>
+                            <p>输入主题方向，AI分析并给出创作建议和搜索关键词</p>
+                        </div>
+                    </div>
+                    <div class="tool-input">
+                        <input type="text" id="learnKeyword" placeholder="输入学习主题，如：女性教育、职场成长...">
+                        <button class="btn btn-primary" id="learnKeywordBtn" onclick="learnFromKeyword()">开始学习</button>
+                    </div>
+                    <div id="keywordLearnResult" class="tool-result"></div>
+                </div>
+
+                <!-- 学习历史 -->
+                <div class="tool-card">
+                    <div class="tool-header">
+                        <div class="tool-icon">📖</div>
+                        <div class="tool-info">
+                            <h3>学习记录</h3>
+                            <p>查看和管理已收录的案例</p>
+                        </div>
+                        <button class="btn btn-sm" onclick="loadLearnHistory()">刷新</button>
+                    </div>
+                    <div id="learnHistory"></div>
+                </div>
+            </div>
+
+            <!-- ========== AI助手页面 ========== -->
+            <div id="aiPage" class="page">
+                <div class="ai-chat">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message ai">
+                            <div class="message-avatar">AI</div>
+                            <div class="message-content">
+                                你好！我是你的创作助手。我可以帮你：
+                                <br><br>
+                                📝 创作短视频脚本<br>
+                                ✍️ 撰写小红书/公众号文案<br>
+                                🎯 优化带货口播稿<br>
+                                📚 参考你的案例库风格<br>
+                                🧠 基于你的知识库学习创作<br><br>
+                                告诉我你想创作什么内容吧！
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chatInput" placeholder="输入你的需求，比如：帮我写一个女性教育的抖音脚本..." onkeyup="if(event.keyCode===13)sendMessage()">
+                        <button class="btn" onclick="sendMessage()">发送</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== 设置页面 ========== -->
+            <div id="settingsPage" class="page">
+                <div class="settings-grid">
+                    <div class="tool-card">
+                        <div class="tool-header">
+                            <div class="tool-icon">👤</div>
+                            <div class="tool-info">
+                                <h3>账号信息</h3>
+                            </div>
+                        </div>
+                        <div class="settings-fields">
+                            <div class="setting-row">
+                                <span class="setting-label">用户名</span>
+                                <span class="setting-value" id="settingsUsername">-</span>
+                            </div>
+                            <div class="setting-row">
+                                <span class="setting-label">角色</span>
+                                <span class="setting-value" id="settingsRole">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-card">
+                        <div class="tool-header">
+                            <div class="tool-icon">📊</div>
+                            <div class="tool-info">
+                                <h3>数据统计</h3>
+                            </div>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <span class="stat-number" id="statWorks">0</span>
+                                <span class="stat-label">作品总数</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-number" id="statCases">0</span>
+                                <span class="stat-label">案例总数</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 作品编辑模态框 -->
+    <div class="modal" id="workModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="workModalTitle">新建作品</h2>
+                <button class="modal-close" onclick="closeWorkModal()">&times;</button>
+            </div>
+            <form id="workForm">
+                <input type="hidden" id="workId">
+                <div class="form-group">
+                    <label>标题</label>
+                    <input type="text" id="workTitle" placeholder="作品标题" required>
+                </div>
+                <div class="form-group">
+                    <label>类型</label>
+                    <select id="workType">
+                        <option value="script">抖音脚本</option>
+                        <option value="xiaohongshu">小红书文案</option>
+                        <option value="gongzhonghao">公众号文章</option>
+                        <option value="huodao">带货口播</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <input type="text" id="workCategory" placeholder="如：女性教育、职场成长、健康养生...">
+                </div>
+                <div class="form-group">
+                    <label>标签</label>
+                    <input type="text" id="workTags" placeholder="多个标签用逗号分隔">
+                </div>
+                <div class="form-group">
+                    <label>内容</label>
+                    <textarea id="workContent" style="min-height:300px;" placeholder="在这里创作你的内容..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeWorkModal()">取消</button>
+                    <button type="submit" class="btn btn-success">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 案例添加模态框 -->
+    <div class="modal" id="caseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>添加案例</h2>
+                <button class="modal-close" onclick="closeCaseModal()">&times;</button>
+            </div>
+            <form id="caseForm">
+                <div class="form-group">
+                    <label>标题</label>
+                    <input type="text" id="caseTitle" placeholder="案例标题" required>
+                </div>
+                <div class="form-group">
+                    <label>来源</label>
+                    <input type="text" id="caseSource" placeholder="来源网址或出处">
+                </div>
+                <div class="form-group">
+                    <label>标签</label>
+                    <input type="text" id="caseTags" placeholder="多个标签用逗号分隔">
+                </div>
+                <div class="form-group">
+                    <label>内容</label>
+                    <textarea id="caseContent" style="min-height:300px;" placeholder="粘贴或输入案例内容..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeCaseModal()">取消</button>
+                    <button type="submit" class="btn btn-success">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 链接学习模态框 -->
+    <div class="modal" id="urlLearnModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🔗 链接学习</h2>
+                <button class="modal-close" onclick="closeUrlLearnModal()">&times;</button>
+            </div>
+            <p style="color:#6b7280;font-size:14px;margin-bottom:20px;">
+                粘贴一个网页链接，AI会自动抓取内容、分析拆解、分类收录到你的案例库。
+            </p>
+            <div class="form-group">
+                <label>网页链接</label>
+                <input type="text" id="urlLearnInput" placeholder="粘贴链接，如：https://...">
+            </div>
+            <div id="urlLearnProgress" style="display:none;">
+                <div style="padding:16px;background:rgba(129,140,248,0.15);border-radius:12px;color:#a5b4fc;font-size:14px;">
+                    <span class="loading"></span> <span id="urlLearnStatus">正在抓取网页...</span>
+                </div>
+            </div>
+            <div id="urlLearnResultModal" style="display:none;"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeUrlLearnModal()">取消</button>
+                <button class="btn btn-success" id="urlLearnBtn" onclick="learnFromUrlModal()">开始学习</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let user = null;
+        let chatHistory = [];
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', async () => {
+            const res = await fetch('/api/check-auth');
+            const data = await res.json();
+            
+            if (!data.loggedIn) {
+                window.location.href = '/';
+                return;
+            }
+            
+            user = data.user;
+            document.getElementById('username').textContent = user.username;
+            document.getElementById('settingsUsername').textContent = user.username;
+            document.getElementById('settingsRole').textContent = user.role === 'admin' ? '管理员' : '普通用户';
+            document.getElementById('userAvatar').textContent = user.username.charAt(0).toUpperCase();
+
+            loadWorks();
+            loadStats();
+
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.onclick = (e) => {
+                    e.preventDefault();
+                    switchPage(link.dataset.page);
+                };
+            });
+
+            document.getElementById('workForm').onsubmit = saveWork;
+            document.getElementById('caseForm').onsubmit = saveCase;
+        });
+
+        // 切换页面
+        function switchPage(page) {
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.querySelector(`.nav-link[data-page="${page}"]`).classList.add('active');
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(page + 'Page').classList.add('active');
+
+            const titles = { works: '作品库', cases: '案例库', learn: 'AI学习', ai: 'AI助手', settings: '设置' };
+            const subtitles = { works: '管理和创作你的内容', cases: '收集优质创作案例', learn: 'AI驱动的智能学习', ai: '和AI对话创作', settings: '账号与系统设置' };
+            document.getElementById('pageTitle').textContent = titles[page];
+            document.getElementById('pageSubtitle').textContent = subtitles[page];
+
+            if (page === 'cases') loadCases();
+            if (page === 'learn') loadLearnHistory();
+            if (page === 'settings') loadStats();
+        }
+
+        // ===== 作品库 =====
+        async function loadWorks() {
+            const type = document.getElementById('workTypeFilter').value;
+            const search = document.getElementById('workSearch').value;
+            let url = '/api/works?';
+            if (type) url += `type=${type}&`;
+            if (search) url += `search=${encodeURIComponent(search)}`;
+
+            const res = await fetch(url);
+            const data = await res.json();
+            const grid = document.getElementById('worksGrid');
+            
+            if (!data.success || data.works.length === 0) {
+                grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>暂无作品</h3><p>点击"新建作品"开始创作</p></div>';
+                return;
+            }
+
+            const typeNames = { script: '抖音脚本', xiaohongshu: '小红书', gongzhonghao: '公众号', huodao: '带货口播' };
+            grid.innerHTML = data.works.map(w => `
+                <div class="work-card">
+                    <span class="type ${w.type}">${typeNames[w.type] || w.type}</span>
+                    <h3>${escapeHtml(w.title)}</h3>
+                    <p>${escapeHtml(w.content || '').substring(0, 150)}...</p>
+                    <div class="meta">
+                        <span>${w.category || '未分类'}</span>
+                        <div class="actions">
+                            <button class="btn" style="padding:4px 12px;font-size:12px;" onclick="editWork(${w.id})">编辑</button>
+                            <button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="deleteWork(${w.id})">删除</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openWorkModal(id = null) {
+            document.getElementById('workModal').classList.add('active');
+            document.getElementById('workModalTitle').textContent = id ? '编辑作品' : '新建作品';
+            document.getElementById('workForm').reset();
+            document.getElementById('workId').value = '';
+        }
+        function closeWorkModal() { document.getElementById('workModal').classList.remove('active'); }
+
+        async function editWork(id) {
+            const res = await fetch('/api/works');
+            const data = await res.json();
+            const work = data.works.find(w => w.id === id);
+            if (work) {
+                document.getElementById('workId').value = work.id;
+                document.getElementById('workTitle').value = work.title;
+                document.getElementById('workType').value = work.type;
+                document.getElementById('workCategory').value = work.category || '';
+                document.getElementById('workTags').value = work.tags || '';
+                document.getElementById('workContent').value = work.content || '';
+                openWorkModal(id);
+            }
+        }
+
+        async function saveWork(e) {
+            e.preventDefault();
+            const id = document.getElementById('workId').value;
+            const data = {
+                title: document.getElementById('workTitle').value,
+                type: document.getElementById('workType').value,
+                category: document.getElementById('workCategory').value,
+                tags: document.getElementById('workTags').value,
+                content: document.getElementById('workContent').value
+            };
+            const res = await fetch(id ? `/api/works/${id}` : '/api/works', {
+                method: id ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            if (result.success) { closeWorkModal(); loadWorks(); loadStats(); } else { alert(result.message); }
+        }
+
+        async function deleteWork(id) {
+            if (!confirm('确定删除？')) return;
+            await fetch(`/api/works/${id}`, { method: 'DELETE' });
+            loadWorks(); loadStats();
+        }
+
+        // ===== 案例库 =====
+        async function loadCases() {
+            const search = document.getElementById('caseSearch').value;
+            let url = '/api/cases?';
+            if (search) url += `search=${encodeURIComponent(search)}`;
+            const res = await fetch(url);
+            const data = await res.json();
+            const grid = document.getElementById('casesGrid');
+            
+            if (!data.success || data.cases.length === 0) {
+                grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>暂无案例</h3><p>使用"链接学习"或手动添加来收集案例</p></div>';
+                return;
+            }
+
+            grid.innerHTML = data.cases.map(c => `
+                <div class="work-card">
+                    <span class="type" style="background:#dbeafe;color:#1d4ed8;">${c.category || '案例'}</span>
+                    <h3>${escapeHtml(c.title)}</h3>
+                    <p>${escapeHtml(c.content || '').substring(0, 120)}...</p>
+                    <div class="meta">
+                        <span>${c.tags || c.source || ''}</span>
+                        <div class="actions">
+                            <button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="deleteCase(${c.id})">删除</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openCaseModal() { document.getElementById('caseModal').classList.add('active'); document.getElementById('caseForm').reset(); }
+        function closeCaseModal() { document.getElementById('caseModal').classList.remove('active'); }
+
+        async function saveCase(e) {
+            e.preventDefault();
+            const data = {
+                title: document.getElementById('caseTitle').value,
+                source: document.getElementById('caseSource').value,
+                tags: document.getElementById('caseTags').value,
+                content: document.getElementById('caseContent').value
+            };
+            const res = await fetch('/api/cases', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            if (result.success) { closeCaseModal(); loadCases(); loadStats(); } else { alert(result.message); }
+        }
+
+        async function deleteCase(id) {
+            if (!confirm('确定删除？')) return;
+            await fetch(`/api/cases/${id}`, { method: 'DELETE' });
+            loadCases(); loadStats();
+        }
+
+        // ===== AI学习 =====
+
+        // 链接学习（从案例库页面）
+        function openUrlLearnModal() {
+            document.getElementById('urlLearnModal').classList.add('active');
+            document.getElementById('urlLearnInput').value = '';
+            document.getElementById('urlLearnProgress').style.display = 'none';
+            document.getElementById('urlLearnResultModal').style.display = 'none';
+        }
+        function closeUrlLearnModal() { document.getElementById('urlLearnModal').classList.remove('active'); }
+
+        async function learnFromUrlModal() {
+            const targetUrl = document.getElementById('urlLearnInput').value.trim();
+            if (!targetUrl) return alert('请输入链接');
+
+            document.getElementById('urlLearnProgress').style.display = 'block';
+            document.getElementById('urlLearnResultModal').style.display = 'none';
+            document.getElementById('urlLearnStatus').textContent = '正在抓取网页...';
+            document.getElementById('urlLearnBtn').disabled = true;
+
+            const res = await fetch('/api/ai-learn-url', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: targetUrl })
+            });
+            const data = await res.json();
+
+            document.getElementById('urlLearnBtn').disabled = false;
+            document.getElementById('urlLearnProgress').style.display = 'none';
+
+            if (data.success) {
+                const c = data.case;
+                document.getElementById('urlLearnResultModal').style.display = 'block';
+                document.getElementById('urlLearnResultModal').innerHTML = `
+                    <div style="padding:16px;background:rgba(16,185,129,0.15);border-radius:12px;border:1px solid rgba(16,185,129,0.3);">
+                        <h4 style="color:#34d399;margin-bottom:12px;">✅ 学习完成！已收录到案例库</h4>
+                        <p><strong>标题：</strong>${escapeHtml(c.title)}</p>
+                        <p><strong>分类：</strong>${escapeHtml(c.category)}</p>
+                        <p><strong>内容类型：</strong>${escapeHtml(c.contentType)}</p>
+                        <p><strong>标签：</strong>${escapeHtml(c.tags)}</p>
+                        <p style="margin-top:8px;"><strong>摘要：</strong>${escapeHtml(c.summary)}</p>
+                        <p style="margin-top:8px;"><strong>分析：</strong>${escapeHtml(c.analysis)}</p>
+                    </div>
+                `;
+            } else {
+                document.getElementById('urlLearnResultModal').style.display = 'block';
+                document.getElementById('urlLearnResultModal').innerHTML = `
+                    <div style="padding:16px;background:rgba(239,68,68,0.15);border-radius:12px;border:1px solid rgba(239,68,68,0.3);color:#f87171;">
+                        ❌ ${escapeHtml(data.message)}
+                    </div>
+                `;
+            }
+        }
+
+        // 链接学习（从AI学习页面）
+        async function learnFromUrl() {
+            const targetUrl = document.getElementById('learnUrl').value.trim();
+            if (!targetUrl) return alert('请输入链接');
+
+            const btn = document.getElementById('learnUrlBtn');
+            const resultDiv = document.getElementById('urlLearnResult');
+            btn.disabled = true;
+            btn.textContent = '学习中...';
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div style="padding:16px;background:rgba(129,140,248,0.15);border-radius:12px;color:#a5b4fc;"><span class="loading"></span> 正在抓取并分析网页内容，请稍候...</div>';
+
+            const res = await fetch('/api/ai-learn-url', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: targetUrl })
+            });
+            const data = await res.json();
+
+            btn.disabled = false;
+            btn.textContent = '开始学习';
+
+            if (data.success) {
+                const c = data.case;
+                resultDiv.innerHTML = `
+                    <div style="padding:20px;background:rgba(16,185,129,0.15);border-radius:12px;border:1px solid rgba(16,185,129,0.3);">
+                        <h4 style="color:#34d399;margin-bottom:16px;">✅ 学习完成！已自动收录到案例库</h4>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+                            <p><strong>标题：</strong>${escapeHtml(c.title)}</p>
+                            <p><strong>分类：</strong><span style="background:rgba(129,140,248,0.2);padding:2px 8px;border-radius:4px;font-size:13px;">${escapeHtml(c.category)}</span></p>
+                            <p><strong>类型：</strong>${escapeHtml(c.contentType)}</p>
+                            <p><strong>标签：</strong>${escapeHtml(c.tags)}</p>
+                        </div>
+                        <p><strong>📝 摘要：</strong>${escapeHtml(c.summary)}</p>
+                        <p style="margin-top:8px;"><strong>🔍 分析：</strong>${escapeHtml(c.analysis)}</p>
+                    </div>
+                `;
+                loadLearnHistory();
+            } else {
+                resultDiv.innerHTML = `<div style="padding:16px;background:rgba(239,68,68,0.15);border-radius:12px;border:1px solid rgba(239,68,68,0.3);color:#f87171;">❌ ${escapeHtml(data.message)}</div>`;
+            }
+        }
+
+        // 关键词学习
+        async function learnFromKeyword() {
+            const keyword = document.getElementById('learnKeyword').value.trim();
+            if (!keyword) return alert('请输入学习主题');
+
+            const btn = document.getElementById('learnKeywordBtn');
+            const resultDiv = document.getElementById('keywordLearnResult');
+            btn.disabled = true;
+            btn.textContent = '分析中...';
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = '<div style="padding:16px;background:rgba(129,140,248,0.15);border-radius:12px;color:#a5b4fc;"><span class="loading"></span> AI正在分析主题，请稍候...</div>';
+
+            const res = await fetch('/api/ai-search-learn', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ keyword })
+            });
+            const data = await res.json();
+
+            btn.disabled = false;
+            btn.textContent = '开始学习';
+
+            if (data.success) {
+                const r = data.result;
+                resultDiv.innerHTML = `
+                    <div style="padding:20px;background:rgba(16,185,129,0.15);border-radius:12px;border:1px solid rgba(16,185,129,0.3);">
+                        <h4 style="color:#34d399;margin-bottom:16px;">✅ 分析完成！已保存学习记录</h4>
+                        <p><strong>🎯 创作方向建议：</strong></p>
+                        <p style="margin-bottom:12px;color:#374151;">${escapeHtml(r.directions)}</p>
+                        <p><strong>📊 推荐话题方向：</strong></p>
+                        <ul style="margin:8px 0 8px 20px;color:#374151;">
+                            ${(r.topics || []).map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+                        </ul>
+                        <p><strong>🔑 推荐搜索关键词：</strong></p>
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                            ${(r.searchKeywords || []).map(k => `<span style="background:rgba(129,140,248,0.2);padding:4px 12px;border-radius:20px;font-size:13px;color:#a5b4fc;">${escapeHtml(k)}</span>`).join('')}
+                        </div>
+                        <p style="margin-top:16px;color:#6b7280;font-size:13px;">💡 提示：用以上关键词在浏览器搜索，找到优质内容后复制链接，用"链接学习"功能让AI自动拆解收录。</p>
+                    </div>
+                `;
+                loadLearnHistory();
+            } else {
+                resultDiv.innerHTML = `<div style="padding:16px;background:rgba(239,68,68,0.15);border-radius:12px;border:1px solid rgba(239,68,68,0.3);color:#f87171;">❌ ${escapeHtml(data.message)}</div>`;
+            }
+        }
+
+        // 学习历史
+        async function loadLearnHistory() {
+            const res = await fetch('/api/cases');
+            const data = await res.json();
+            const container = document.getElementById('learnHistory');
+
+            if (!data.success || data.cases.length === 0) {
+                container.innerHTML = '<div class="empty-state"><h3>暂无学习记录</h3><p>使用上方功能开始学习</p></div>';
+                return;
+            }
+
+            const recent = data.cases.slice(0, 20);
+            container.innerHTML = `
+                <div style="overflow-x:auto;">
+                    <table style="width:100%;border-collapse:collapse;font-size:14px;">
+                        <thead>
+                            <tr style="background:#f9fafb;border-bottom:2px solid #e5e7eb;">
+                                <th style="text-align:left;padding:12px;">标题</th>
+                                <th style="text-align:left;padding:12px;">分类</th>
+                                <th style="text-align:left;padding:12px;">标签</th>
+                                <th style="text-align:left;padding:12px;">来源</th>
+                                <th style="text-align:left;padding:12px;">时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${recent.map(c => `
+                                <tr style="border-bottom:1px solid #f3f4f6;">
+                                    <td style="padding:10px 12px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.title)}</td>
+                                    <td style="padding:10px 12px;"><span style="background:#dbeafe;padding:2px 8px;border-radius:4px;font-size:12px;">${escapeHtml(c.category || '-')}</span></td>
+                                    <td style="padding:10px 12px;color:#6b7280;">${escapeHtml(c.tags || '-')}</td>
+                                    <td style="padding:10px 12px;color:#6b7280;font-size:12px;">${escapeHtml(c.source || '-')}</td>
+                                    <td style="padding:10px 12px;color:#6b7280;font-size:12px;">${c.createdAt ? c.createdAt.substring(0,10) : '-'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // ===== AI对话 =====
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML += `
+                <div class="message user">
+                    <div class="message-avatar">${user.username.charAt(0).toUpperCase()}</div>
+                    <div class="message-content">${escapeHtml(message)}</div>
+                </div>
+            `;
+
+            chatHistory.push({ role: 'user', content: message });
+            input.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message ai';
+            loadingDiv.id = 'aiLoading';
+            loadingDiv.innerHTML = '<div class="message-avatar">AI</div><div class="message-content"><span class="loading"></span> 正在思考中...</div>';
+            chatMessages.appendChild(loadingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const res = await fetch('/api/ai-chat', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message, history: chatHistory })
+                });
+                const data = await res.json();
+                document.getElementById('aiLoading')?.remove();
+                const aiContent = data.response || '抱歉，出了点问题。';
+
+                // 生成唯一ID用于保存
+                const msgId = 'msg_' + Date.now();
+
+                chatMessages.innerHTML += `
+                    <div class="message ai" id="${msgId}">
+                        <div class="message-avatar">AI</div>
+                        <div class="message-content">
+                            ${escapeHtml(aiContent).replace(/\n/g, '<br>')}
+                            <div class="msg-actions">
+                                <button class="msg-save-btn" onclick="saveAiContent('${msgId}', \`${escapeForAttr(aiContent)}\`, \`${escapeForAttr(message)}\`)">
+                                    💾 保存到作品库
+                                </button>
+                                <button class="msg-copy-btn" onclick="copyContent('${msgId}')">
+                                    📋 复制
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // 自动保存到对话记录
+                await autoSaveChatRecord(message, aiContent);
+
+                chatHistory.push({ role: 'assistant', content: aiContent });
+            } catch (e) {
+                document.getElementById('aiLoading')?.remove();
+                chatMessages.innerHTML += `<div class="message ai"><div class="message-avatar">AI</div><div class="message-content">网络请求失败，请重试。</div></div>`;
+            }
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 自动保存对话记录到案例库
+        async function autoSaveChatRecord(userMsg, aiReply) {
+            const content = `【用户需求】\n${userMsg}\n\n【AI创作内容】\n${aiReply}`;
+            await fetch('/api/cases', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: `AI对话记录：${userMsg.substring(0, 30)}...`,
+                    content,
+                    source: 'AI助手对话',
+                    tags: 'AI创作,对话记录',
+                    category: 'AI对话记录'
+                })
+            });
+        }
+
+        // 保存AI内容到作品库
+        function saveAiContent(msgId, content, prompt) {
+            // 预填写作品信息
+            document.getElementById('workId').value = '';
+            document.getElementById('workTitle').value = prompt.substring(0, 40) || 'AI创作内容';
+            document.getElementById('workContent').value = content;
+            document.getElementById('workType').value = detectContentType(content);
+            document.getElementById('workCategory').value = '';
+            document.getElementById('workTags').value = 'AI创作';
+            document.getElementById('workModal').classList.add('active');
+            document.getElementById('workModalTitle').textContent = '保存到作品库';
+        }
+
+        // 自动检测内容类型
+        function detectContentType(content) {
+            if (content.includes('小红书') || content.includes('种草')) return 'xiaohongshu';
+            if (content.includes('公众号') || content.includes('文章')) return 'gongzhonghao';
+            if (content.includes('口播') || content.includes('带货')) return 'huodao';
+            return 'script';
+        }
+
+        // 复制内容
+        function copyContent(msgId) {
+            const el = document.getElementById(msgId);
+            const text = el.querySelector('.message-content').innerText.replace('💾 保存到作品库\n📋 复制', '').trim();
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('✅ 已复制到剪贴板');
+            });
+        }
+
+        // 属性转义
+        function escapeForAttr(text) {
+            return (text || '').replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$/g, '\\$');
+        }
+
+        // Toast提示
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 2500);
+        }
+
+        // ===== 工具函数 =====
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        async function loadStats() {
+            const w = await (await fetch('/api/works')).json();
+            const c = await (await fetch('/api/cases')).json();
+            document.getElementById('statWorks').textContent = w.works?.length || 0;
+            document.getElementById('statCases').textContent = c.cases?.length || 0;
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            localStorage.removeItem('user');
+            window.location.href = '/';
+        }
+
+        // 生成星星背景
+        (function() {
+            const container = document.createElement('div');
+            container.className = 'stars';
+            container.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:-1;overflow:hidden;';
+            for (let i = 0; i < 80; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.cssText = `position:absolute;width:${Math.random()*2+1}px;height:${Math.random()*2+1}px;background:white;border-radius:50%;left:${Math.random()*100}%;top:${Math.random()*100}%;animation:twinkle ${Math.random()*3+2}s ease-in-out ${Math.random()*3}s infinite;opacity:${Math.random()*0.5+0.2};`;
+                container.appendChild(star);
+            }
+            document.body.prepend(container);
+        })();
+    </script>
+</body>
+</html>
